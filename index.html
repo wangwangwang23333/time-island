@@ -13,7 +13,7 @@
 <p id="status" role="status">这是一本私人相册。请从朋友分享的完整邀请链接进入。</p><progress id="bar" hidden value="0"></progress><form><input name="code" type="password" spellcheck="false" autocapitalize="none" placeholder="粘贴完整邀请链接" autocomplete="off" aria-label="邀请链接" required><button>打开相册</button></form><noscript>请启用 JavaScript 后打开相册。</noscript>
 </section></main>
 <script>(async function(){
- const files=["b2b2f5095e29d9be21b14974c5da","351115b72e6e46689a2f8e46ee46","87a1ce42e4296e4710fc47634cd5","039fc87864268bfd06bd54cb4354","f64d7a94f7d0449c5a8b4be4e5d8","2c8dc7f27de5c601ece0d581745d","13f97ea8e45552b0bcd7e6a49183","c3fe1d345e80f7ea6bfcca36265e","cdba5b6c23c7996dbccfe27541b8","57faa7fa545f69ab5a6f4fa31cf4","63a5f6c88aa3d531a912be22f58d","1df1b23e1c1c14b302fe2ee6014c","1c5c155ebc9f8aede7f49abf3f5f","fbe6eeea3e68834e2f621f54f2ec","f2a08a802b41907d578b41bffae0","fc13d7a89501030fb0b4b3f3dc9c"],out=document.getElementById('status'),meter=document.getElementById('bar'),form=document.querySelector('form')
+ const files=["a63db2c8576d3fc8ff8ea526e06c","351115b72e6e46689a2f8e46ee46","87a1ce42e4296e4710fc47634cd5","039fc87864268bfd06bd54cb4354","f64d7a94f7d0449c5a8b4be4e5d8","6b1a4f389ede4e31f4cb8bf17ec6","8e53730336bf5f4926d4d9e5c1c5","89752fdab71e72e783d768190c72","9e739b108d4b74226e70908ab78f","b529e5ca1e7b92b0fb4613f8a215","e806efdd9f0703f6da93344df2f1","7355271926a85b6ebc038e16cb3b","eda7a670c8916b3b310b68a73035","cd82a7b31b825187f46f57f64ed3","e8995749d6e79d4e95156062b1c6","5634e69b9d79d89f538ea6bcd711"],out=document.getElementById('status'),meter=document.getElementById('bar'),form=document.querySelector('form')
  const parse=s=>(s.trim().match(/(?:^|#)album=([a-zA-Z0-9_-]{43})(?:$|&)/)||[])[1]
  form.onsubmit=e=>{
   e.preventDefault()
@@ -56,7 +56,7 @@
   }
   out.textContent='正在载入相册…'
   await Promise.all(Array.from({length:4},download))
-  if(total!==63661721)throw Error('incomplete')
+  if(total!==65470407)throw Error('incomplete')
   const html=await new Blob(chunks).text()
   chunks.length=0
   out.textContent='照片已载入，正在打开相册…'
