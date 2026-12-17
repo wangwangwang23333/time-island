@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="application-name" content="拾帧"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>拾帧 · 聚会相册</title><link rel="icon" href="data:,">
 <style>
@@ -59,7 +59,7 @@
   if(total!==63656877)throw Error('incomplete')
   const html=await new Blob(chunks).text()
   chunks.length=0
-  out.textContent='照片已就位，正在打开…'
+  out.textContent='照片已载入，正在打开相册…'
   document.open();document.write(html);document.close()
  }catch(err){
   ab.abort();meter.hidden=true;form.hidden=false

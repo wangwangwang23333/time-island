@@ -1,0 +1,14 @@
+.DS_Store
+*.key
+*.pem
+*.env
+.env*
+node_modules/
+*.jpg
+*.jpeg
+*.heic
+*.png
+*.mp4
+*.webm
+*.html
+!index.html

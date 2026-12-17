@@ -1,0 +1,36 @@
+name: Publish album
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: update-album
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Check encrypted package
+        run: node scripts/verify.cjs
+      - name: Publish the checked commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch origin main gh-pages
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+            echo "A newer push is waiting"
+            exit 0
+          fi
+          git push origin HEAD:refs/heads/gh-pages
+          # The bot push does not trigger the branch build by itself.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          echo "Published commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
