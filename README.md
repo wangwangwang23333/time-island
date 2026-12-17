@@ -6,6 +6,6 @@
 
 ## 更新站点
 
-把打包后的 `index.html` 和 `album/` 中的加密文件提交到 `main`，再执行 `git push origin main`。GitHub Actions 会运行 `node scripts/verify.cjs`，逐块校验文件。检查通过后会快进更新 `gh-pages`，请求 GitHub Pages 构建。可在 Actions 中查看 Publish album 和 Pages 的发布记录，或手动重跑 Publish album。
+把打包后的 `index.html` 和 `album/` 中的加密文件提交到 `main`，再执行 `git push origin main`。GitHub Actions 会运行 `node scripts/verify.cjs`，逐块校验文件。检查通过后会快进更新 `gh-pages`，等待 GitHub Pages 构建，并从线上读取入口文件核对。可在 Actions 中查看 Publish album 和 Pages 的发布记录，或手动重跑 Publish album。
 
 解锁密钥、参与者入口、相册源文件和主持人手册只留在本地。更新时沿用相同密钥即可让旧邀请链接打开新版本。不要直接提交离线版网页。

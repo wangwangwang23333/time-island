@@ -4,6 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
+  actions: read
   contents: write
   pages: write
 concurrency:
@@ -31,6 +32,24 @@ jobs:
             exit 0
           fi
           git push origin HEAD:refs/heads/gh-pages
-          # The bot push does not trigger the branch build by itself.
-          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
-          echo "Published commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          # Some Pages configurations enqueue a build on the branch update.
+          # Only request one via the API if no matching run appears.
+          for delay in 5 10 15; do
+            sleep "$delay"
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA" \
+              --jq '[.workflow_runs[] | select(.name == "pages build and deployment" and (.status != "completed" or .conclusion == "success"))][0].id // empty')
+            if [ -n "$run" ]; then break; fi
+          done
+          if [ -z "$run" ]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi
+          for attempt in $(seq 1 30); do
+            url="https://wangwangwang.website/time-island/?check=$GITHUB_SHA-$attempt"
+            if curl -fsS --max-time 12 "$url" -o "$RUNNER_TEMP/live.html" && cmp -s index.html "$RUNNER_TEMP/live.html"; then
+              echo "Verified live index for $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 8
+          done
+          echo "::error::Live page did not match this commit"
+          exit 1
