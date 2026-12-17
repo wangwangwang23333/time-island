@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>拾帧 · 聚会相册</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{color:#183d36;background:#f6f8f4;background-image:radial-gradient(#bdd4c780 1px,transparent 1px);background-size:19px 19px;margin:0;font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:18px}section{width:min(100%,455px);padding:42px 26px 32px;box-shadow:0 16px 38px #1436280e;border:1px solid #dae6dc;background:#fff;border-radius:18px;text-align:center}h1{font-weight:750;font-size:31px;margin:.25em 0 .5em;letter-spacing:.1em;text-indent:.1em}p{margin:0 auto 22px;color:#47615c;max-width:20em;text-wrap:balance}small{display:block;color:#637975;margin:18px 0 0}a,button{appearance:none;cursor:pointer;display:inline-block;border:1px solid #087c68;border-radius:9px;background:#087c68;color:white;padding:9px 18px;font:inherit;text-decoration:none;font-weight:550}button.sub{color:#087c68;background:white}input{width:100%;border:1px solid #d2ded9;padding:10px;border-radius:9px;font:inherit;font-size:16px;margin:0 0 14px;color:#355951}progress{accent-color:#087c68;width:min(250px,100%);height:12px}svg{display:block;margin:auto}[hidden]{display:none!important}button:hover,a:hover{filter:brightness(.94)}
+</style>
+</head><body><main><section>
+<svg width="68" height="52" viewBox="0 0 34 26" shape-rendering="crispEdges" aria-hidden="true"><path fill="#153f38" d="M0 6h4V3h6V1h10v2h2v3h8v2h2v15h-2v2H2v-2H0z"/><path fill="#65d6ac" d="M2 8h10V4h6v4h12v5H2z"/><path fill="#188568" d="M2 13h28v9H2z"/><path fill="#fff8df" d="M12 9h8v2h2v8h-2v2h-8v-2h-2v-8h2zM4 10h4v2H4z"/><path fill="#193e37" d="M14 11h4v2h2v4h-2v2h-4v-2h-2v-4h2z"/><path fill="#ffe39b" d="M14 13h2v2h-2z"/><path fill="#fa9a37" d="M27 0h2v3h3v2h-3v3h-2V5h-3V3h3z"/></svg>
+<h1>拾帧</h1>
+<p id="status" role="status">这是一本私人相册。请从朋友分享的完整邀请链接进入。</p><progress id="bar" hidden value="0"></progress><form><input name="code" type="password" placeholder="粘贴完整邀请链接" autocomplete="off" aria-label="邀请链接" required><button>打开相册</button></form>
+</section></main>
+<script>(async function(){
+ const files=["bde433527268398c4a22b355b3a5","351115b72e6e46689a2f8e46ee46","87a1ce42e4296e4710fc47634cd5","039fc87864268bfd06bd54cb4354","f64d7a94f7d0449c5a8b4be4e5d8","2c8dc7f27de5c601ece0d581745d","13f97ea8e45552b0bcd7e6a49183","c3fe1d345e80f7ea6bfcca36265e","cdba5b6c23c7996dbccfe27541b8","57faa7fa545f69ab5a6f4fa31cf4","63a5f6c88aa3d531a912be22f58d","1df1b23e1c1c14b302fe2ee6014c","1c5c155ebc9f8aede7f49abf3f5f","fbe6eeea3e68834e2f621f54f2ec","f2a08a802b41907d578b41bffae0","6c90a89485334e2f1897347192f8"],out=document.getElementById('status'),meter=document.getElementById('bar'),form=document.querySelector('form')
+ const parse=s=>(s.trim().match(/(?:^|#)album=([a-zA-Z0-9_-]{43})(?:$|&)/)||[])[1]
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const key=parse(form.elements.code.value)
+  if(!key){out.textContent='请粘贴带有 #album= 的完整邀请链接。';return}
+  history.replaceState(null,'',location.pathname+location.search+'#album='+key);location.reload()
+ }
+ addEventListener('hashchange',()=>location.reload(),{once:true})
+ const key=parse(location.hash)
+ if(!key)return
+ if(!globalThis.crypto?.subtle||!window.DecompressionStream){
+   out.textContent='请使用新版浏览器，通过 HTTPS 打开邀请链接。';return
+ }
+ form.hidden=true;meter.hidden=false;meter.max=files.length
+ const ab=new AbortController
+ let total=0,cursor=0,done=0
+ try{
+  const raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='),x=>x.charCodeAt(0))
+  const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+  const chunks=Array(files.length)
+  async function download(){
+   while(cursor<files.length){
+    const j=cursor++
+    for(let retry=0;retry<3;retry++){
+     try{
+      const res=await fetch('album/'+files[j]+'.bin',{credentials:'omit',referrerPolicy:'no-referrer',signal:ab.signal,cache:retry?'reload':'default'})
+      if(!res.ok)throw Error('missing')
+      const data=new Uint8Array(await res.arrayBuffer())
+      const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode('frames/v1/'+j)},k,data.subarray(12))
+      chunks[j]=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+      total+=chunks[j].byteLength
+      meter.value=++done;out.textContent='正在载入相册　'+Math.floor(100*done/files.length)+'%'
+      break
+     }catch(err){
+      if(retry===2||ab.signal.aborted||err.name==='OperationError')throw err
+      await new Promise(resolve=>setTimeout(resolve,400*(retry+1)))
+     }
+    }
+   }
+  }
+  out.textContent='正在载入相册…'
+  await Promise.all(Array.from({length:4},download))
+  if(total!==63656877)throw Error('incomplete')
+  const html=await new Blob(chunks).text()
+  chunks.length=0
+  out.textContent='照片已就位，正在打开…'
+  document.open();document.write(html);document.close()
+ }catch(err){
+  ab.abort();meter.hidden=true;form.hidden=false
+  out.textContent=err.name==='OperationError'?'这条邀请链接打不开相册，请核对完整链接。':'相册没有载入完成，请刷新重试。'
+ }
+})()
+</script>
+</body></html>
