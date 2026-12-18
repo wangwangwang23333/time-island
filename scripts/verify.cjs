@@ -2,7 +2,7 @@ const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:a
 const html=fs.readFileSync('index.html','utf8')
 const files=JSON.parse(html.match(/const files=(\[.*?\]),out=/)[1])
 const sizes=JSON.parse(html.match(/const sizes=(\[.*?\]),parse=/)[1])
-assert.equal(files.length,103,'Expected editor, sprite sheet and 101 original images')
+assert.equal(files.length,24,'Expected editor, sprite sheet, 13 story images and 9 scene assets')
 assert.equal(files.length,new Set(files).size)
 assert.equal(sizes.length,2,'The progress bar needs the two startup sizes')
 assert(!/data:image\/.{0,20}base64|#album=[a-zA-Z0-9_-]{43}|id="pack"|BEGIN [A-Z0-9 ]*PRIVATE KEY/.test(html),'Unexpected inline pack or key')
